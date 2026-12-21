@@ -50,9 +50,9 @@ calls to you for every typo.
 The panel's mascot is a lectern (*atril* in Spanish). His lamp is on when what you're editing is
 live on the site.
 
-| <img src="docs/atilio-draft.svg" width="200" alt="Atilio with his lamp off, writing on a sheet"> | <img src="docs/atilio-changes.svg" width="200" alt="Atilio with his lamp on, looking at a highlighted line"> | <img src="docs/atilio-published.svg" width="200" alt="Atilio smiling with his lamp on"> |
+| <img src="docs/atilio-draft.svg" width="130" alt="Atilio with his lamp off, writing on a sheet"> | <img src="docs/atilio-changes.svg" width="130" alt="Atilio with his lamp on, looking at a highlighted line"> | <img src="docs/atilio-published.svg" width="130" alt="Atilio smiling with his lamp on"> |
 | :---: | :---: | :---: |
-| **Draft**<br>Not on the site yet | **Unpublished changes**<br>The site shows the previous version | **Published**<br>The site is up to date |
+| **Draft**<br>Not on the site yet | **Unpublished changes**<br>The site shows the old one | **Published**<br>The site is up to date |
 
 ## Quick start
 
