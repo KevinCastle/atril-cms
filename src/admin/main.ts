@@ -4,6 +4,10 @@ import extensions from 'atril-site-panel'
 import App from './App.vue'
 import { setUnauthorizedHandler } from './api.ts'
 import { clearSession, loadSession, session, toast } from './store.ts'
+import '@fontsource-variable/asap/wght.css'
+import '@fontsource-variable/asap/wght-italic.css'
+import '@fontsource/sansita/latin-700.css'
+import '@fontsource/sansita/latin-ext-700.css'
 import './styles.css'
 
 const router = createRouter({

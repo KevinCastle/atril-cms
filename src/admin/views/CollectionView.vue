@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { TRASH_DAYS } from '../../shared/config.ts'
 import { api, ApiError, type AdminEntry, type ListItem, type TrashItem } from '../api.ts'
+import Atilio from '../components/Atilio.vue'
 import EntryEditor from '../components/EntryEditor.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { session, timeAgo, toast } from '../store.ts'
@@ -107,6 +108,7 @@ function onDrop(to: number) {
       </header>
 
       <div v-if="!items.length" class="empty card">
+        <Atilio mood="vacio" />
         <p>Todavía no hay {{ collection.label.toLowerCase() }}.</p>
         <button class="btn primary" :disabled="creating" @click="create">Crear el primero</button>
       </div>

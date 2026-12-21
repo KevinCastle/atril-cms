@@ -113,8 +113,8 @@ async function mustLoad(db: D1Database, entryId: string) {
   return loaded
 }
 
-/** El borrador de una entrada recién creada con "Nuevo", tal como queda en la base. */
-const emptyDraft = (collection: Collection) => JSON.stringify(emptyData(collection.fields, locales))
+/** El borrador de una entrada recién creada (con "Nuevo" o al abrir una página), tal como queda en la base. */
+export const emptyDraft = (collection: Collection) => JSON.stringify(emptyData(collection.fields, locales))
 
 /**
  * Borra de verdad lo que ya no sirve:

@@ -49,26 +49,30 @@ function page(title: string, body: string): string {
 <meta name="robots" content="noindex">
 <title>${esc(title)} · ${esc(config.site.name)}</title>
 <style>
+  /* Los mismos colores del panel (src/admin/styles.css). */
   :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: #f6f5f2; color: #1f1d1a; display: grid; place-items: center; min-height: 100vh; }
-  main { background: #fff; border: 1px solid #e4e1da; border-radius: 12px; padding: 28px; width: min(420px, calc(100vw - 32px)); box-sizing: border-box; }
-  h1 { font-size: 1.25rem; margin: 0 0 4px; }
-  .site { color: #6b665d; margin: 0 0 20px; font-size: 0.9rem; }
+  body { margin: 0; padding: 24px 0; box-sizing: border-box; background: #0f3b2e; color: #14261f; display: grid; place-items: center; min-height: 100vh; }
+  main { background: #fff; border-radius: 6px; padding: 28px; width: min(420px, calc(100vw - 32px)); box-sizing: border-box; }
+  .mark { display: block; width: 52px; height: 52px; margin-bottom: 16px; }
+  h1 { font-size: 1.4rem; line-height: 1.2; margin: 0 0 4px; }
+  .site { color: #53655c; margin: 0 0 20px; font-size: 0.9rem; }
   p { line-height: 1.5; }
+  :focus-visible { outline: 3px solid #1b5e46; outline-offset: 2px; }
   label { display: block; font-size: 0.9rem; margin: 14px 0 4px; }
-  input[type=email], input[type=password] { width: 100%; box-sizing: border-box; padding: 10px; font: inherit; border: 1px solid #cfcac0; border-radius: 8px; }
+  input[type=email], input[type=password] { width: 100%; box-sizing: border-box; padding: 10px; font: inherit; border: 1px solid #82958b; border-radius: 9px; }
+  input[type=checkbox] { accent-color: #1b5e46; }
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0; font-size: 0.95rem; }
   .check input { margin-top: 4px; }
-  .check small { display: block; color: #6b665d; }
+  .check small { display: block; color: #53655c; }
   ul { padding-left: 20px; line-height: 1.6; }
   .buttons { display: flex; gap: 10px; margin-top: 20px; }
-  button { flex: 1; padding: 11px; font: inherit; border-radius: 8px; border: 1px solid #1f1d1a; background: #1f1d1a; color: #fff; cursor: pointer; }
-  button.secondary { background: #fff; color: #1f1d1a; border-color: #cfcac0; }
-  .error { background: #fdecea; color: #8a1f11; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; }
-  .warn { background: #fff6e0; color: #6b4a00; padding: 10px 12px; border-radius: 8px; font-size: 0.9rem; }
-  .muted { color: #6b665d; font-size: 0.85rem; }
+  button { flex: 1; padding: 11px; font: inherit; font-weight: 600; border-radius: 9px; border: 1px solid #1b5e46; background: #1b5e46; color: #fff; cursor: pointer; }
+  button.secondary { background: #fff; color: #14261f; border-color: #82958b; }
+  .error { background: #fbe6e3; color: #8a1f11; padding: 10px 12px; border-radius: 9px; font-size: 0.9rem; }
+  .warn { background: #fff0c2; color: #6b4a00; padding: 10px 12px; border-radius: 9px; font-size: 0.9rem; }
+  .muted { color: #53655c; font-size: 0.85rem; }
 </style></head>
-<body><main>${body}</main></body></html>`
+<body><main><img class="mark" src="/favicon.svg" alt="">${body}</main></body></html>`
 }
 
 function errorPage(c: Context<AppEnv>, message: string, status: 400 | 502 = 400) {

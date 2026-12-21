@@ -75,7 +75,7 @@ async function submit() {
     </header>
 
     <section class="card form">
-      <h2 class="card-title">Asistentes conectados</h2>
+      <h2>Asistentes conectados</h2>
       <p class="muted small">
         Puedes pedirle a Claude o ChatGPT que cambie el contenido por ti. Los cambios quedan como
         borrador y aparecen en el historial de cada página.
@@ -109,7 +109,7 @@ async function submit() {
     </section>
 
     <form class="card form" @submit.prevent="submit">
-      <h2 class="card-title">Cambiar contraseña</h2>
+      <h2>Cambiar contraseña</h2>
       <label class="field">
         <span class="label">Contraseña actual</span>
         <input v-model="current" type="password" autocomplete="current-password" required />
