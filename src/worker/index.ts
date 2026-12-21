@@ -39,18 +39,10 @@ import {
   type Ctx,
 } from './content.ts'
 import { mcpHandler } from './mcp.ts'
+import { checkUpload } from './media.ts'
 import { authorize, oauthProvider } from './oauth.ts'
 import type { OAuthHelpers } from '@cloudflare/workers-oauth-provider'
 import type { AppEnv, Env, EntryRow } from './types.ts'
-
-const MAX_UPLOAD_BYTES = 15 * 1024 * 1024
-const IMAGE_TYPES: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
-  'image/avif': 'avif',
-  'image/gif': 'gif',
-}
 
 const ctxOf = (c: Context<AppEnv>): Ctx => ({ env: c.env, waitUntil: (p) => c.executionCtx.waitUntil(p) })
 const actorOf = (c: Context<AppEnv>): Actor => ({ userId: c.get('user').id })
@@ -187,6 +179,8 @@ app.get('/media/:key{.+}', async (c) => {
   headers.set('etag', object.httpEtag)
   headers.set('Cache-Control', 'public, max-age=31536000, immutable')
   headers.set('Access-Control-Allow-Origin', '*')
+  // El navegador respeta el tipo guardado y no intenta adivinar otro.
+  headers.set('X-Content-Type-Options', 'nosniff')
   return new Response(object.body, { headers })
 })
 
@@ -419,10 +413,11 @@ admin.post('/media', async (c) => {
   const form = await c.req.formData()
   const file = form.get('file')
   if (!(file instanceof File)) return c.json({ error: 'No llegó ningún archivo.' }, 400)
-  const ext = IMAGE_TYPES[file.type]
-  if (!ext) return c.json({ error: 'Solo se pueden subir imágenes JPG, PNG, WebP, AVIF o GIF.' }, 400)
-  if (file.size > MAX_UPLOAD_BYTES)
-    return c.json({ error: 'La imagen pesa demasiado (máximo 15 MB).' }, 400)
+  // Solo los campos de archivo mandan kind=file; sin él, es una imagen.
+  const kind = form.get('kind') === 'file' ? 'file' : 'image'
+  const checked = await checkUpload(file, kind)
+  if ('error' in checked) return c.json({ error: checked.error }, 400)
+  const { ext } = checked
 
   const d = new Date()
   const base = slugify(file.name.replace(/\.[^.]+$/, '')).slice(0, 40)
@@ -434,12 +429,19 @@ admin.post('/media', async (c) => {
   const width = toInt(form.get('width'))
   const height = toInt(form.get('height'))
 
-  await c.env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type } })
+  await c.env.MEDIA.put(key, file.stream(), {
+    httpMetadata: {
+      contentType: file.type,
+      // Al descargarlo queda con un nombre limpio, sin el prefijo de la clave.
+      ...(kind === 'file' ? { contentDisposition: `inline; filename="${base}.${ext}"` } : {}),
+    },
+  })
   await c.env.DB.prepare(
     'INSERT INTO media (key, filename, mime, size, width, height, uploaded_by) VALUES (?, ?, ?, ?, ?, ?, ?)',
   )
     .bind(key, file.name, file.type, file.size, width, height, c.get('user').id)
     .run()
+  if (kind === 'file') return c.json({ key, url: `/media/${key}`, name: file.name, size: file.size }, 201)
   return c.json({ key, url: `/media/${key}`, alt: '', width, height }, 201)
 })
 

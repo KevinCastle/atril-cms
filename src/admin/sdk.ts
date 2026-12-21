@@ -15,8 +15,8 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export { api, ApiError } from './api.ts'
 export { session, timeAgo, toast } from './store.ts'
-export { uploadImage } from './upload.ts'
-export type { ImageValue } from '../shared/config.ts'
+export { uploadFile, uploadImage } from './upload.ts'
+export type { FileValue, ImageValue } from '../shared/config.ts'
 
 export interface PanelExtension {
   /** Grupos de enlaces que se agregan al menú, bajo las páginas y secciones del contenido. */

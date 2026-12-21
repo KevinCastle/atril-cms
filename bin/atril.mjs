@@ -337,7 +337,7 @@ const CONFIG_TEMPLATE = (site) => `import { defineConfig, f } from '${pkg.name}'
 /**
  * Qué se puede editar en el sitio. El panel arma los formularios a partir de esto y la API
  * valida contra esto. Campos: text, textarea, richtext, number, boolean, date, url, select,
- * image y list. Todos aceptan \`required\` y \`help\`.
+ * image, file (PDF) y list. Todos aceptan \`required\` y \`help\`.
  */
 export default defineConfig({
   site: { name: ${JSON.stringify(site)} },

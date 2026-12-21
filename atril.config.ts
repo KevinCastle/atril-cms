@@ -34,6 +34,7 @@ export default defineConfig({
       fields: {
         foto: f.image({ label: 'Foto', required: true }),
         texto: f.richtext({ label: 'Presentación', required: true }),
+        cv: f.file({ label: 'Currículum (PDF)', help: 'Quien visita el sitio podrá descargarlo.' }),
         estudios: f.list({
           label: 'Estudios y certificaciones',
           itemLabel: 'titulo',

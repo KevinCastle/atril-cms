@@ -1,4 +1,4 @@
-import type { ImageValue } from '../shared/config.ts'
+import type { FileValue, ImageValue } from '../shared/config.ts'
 import { api } from './api.ts'
 
 const MAX_SIDE = 2400
@@ -34,4 +34,15 @@ export async function uploadImage(file: File): Promise<ImageValue> {
   body.append('width', String(width))
   body.append('height', String(height))
   return { ...(await api.post<ImageValue>('/media', body)), alt: '' }
+}
+
+/** Algunos sistemas no informan el tipo del archivo: en ese caso vale la extensión. */
+export const isPdf = (file: File) => file.type === 'application/pdf' || (!file.type && /\.pdf$/i.test(file.name))
+
+/** Sube un PDF tal cual, para un campo de archivo. */
+export async function uploadFile(file: File): Promise<FileValue> {
+  const body = new FormData()
+  body.append('kind', 'file')
+  body.append('file', new File([file], file.name, { type: 'application/pdf' }))
+  return api.post<FileValue>('/media', body)
 }

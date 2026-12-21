@@ -62,6 +62,10 @@ export interface SelectField<O extends string = string> extends BaseField {
 export interface ImageField extends BaseField {
   type: 'image'
 }
+/** Un documento para descargar (PDF): un currículum, un menú, un catálogo… */
+export interface FileField extends BaseField {
+  type: 'file'
+}
 export interface ListField<F extends Fields = Fields> extends BaseField {
   type: 'list'
   fields: F
@@ -81,6 +85,7 @@ export type Field =
   | UrlField
   | SelectField
   | ImageField
+  | FileField
   | ListField
 
 export type Fields = Record<string, Field>
@@ -94,6 +99,18 @@ export interface ImageValue {
   alt: string
   width: number | null
   height: number | null
+}
+
+/** Lo que guarda un campo de archivo. */
+export interface FileValue {
+  /** URL absoluta lista para usar en un enlace. */
+  url: string
+  /** Clave del archivo en el bucket. */
+  key: string
+  /** Nombre original del archivo: "Mi currículum.pdf". */
+  name: string
+  /** Tamaño en bytes. */
+  size: number | null
 }
 
 // ---------------------------------------------------------------------------
@@ -114,6 +131,7 @@ export const f = {
     o: Opts<SelectField<O>>,
   ): SelectField<O> => ({ type: 'select', ...o }),
   image: (o: Opts<ImageField>): ImageField => ({ type: 'image', ...o }),
+  file: (o: Opts<FileField>): FileField => ({ type: 'file', ...o }),
   list: <const F extends Fields>(o: Opts<ListField<F>>): ListField<F> => ({
     type: 'list',
     ...o,
@@ -193,9 +211,11 @@ export type FieldValue<T extends Field> = T extends TextField | TextareaField | 
             ? SelectValue<T> | null
             : T extends ImageField
               ? ImageValue | null
-              : T extends ListField<infer F>
-                ? Array<ContentOf<F>>
-                : never
+              : T extends FileField
+                ? FileValue | null
+                : T extends ListField<infer F>
+                  ? Array<ContentOf<F>>
+                  : never
 
 export type ContentOf<F extends Fields> = { [K in keyof F]: FieldValue<F[K]> }
 

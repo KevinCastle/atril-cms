@@ -321,10 +321,11 @@ export async function restoreRevision(ctx: Ctx, actor: Actor, entryId: string, r
   return toAdminEntry((await loadEntry(db, row.id))!.row, collection)
 }
 
-/** Imágenes subidas, de la más nueva a la más vieja. */
+/** Imágenes subidas, de la más nueva a la más vieja (sin los PDF de los campos de archivo). */
 export async function listMedia(db: D1Database, limit = 200) {
   const { results } = await db
-    .prepare('SELECT key, filename, width, height, created_at AS createdAt FROM media ORDER BY created_at DESC LIMIT ?')
+    .prepare(`SELECT key, filename, width, height, created_at AS createdAt FROM media
+       WHERE mime LIKE 'image/%' ORDER BY created_at DESC LIMIT ?`)
     .bind(limit)
     .all<{ key: string; filename: string; width: number | null; height: number | null; createdAt: string }>()
   return results.map((m) => ({ ...m, url: `/media/${m.key}` }))

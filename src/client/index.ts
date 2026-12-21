@@ -16,7 +16,7 @@
  */
 import type { AtrilConfig, Content, Entry, Redirect } from '../shared/config.ts'
 
-export type { Content, Entry, ImageValue, Redirect } from '../shared/config.ts'
+export type { Content, Entry, FileValue, ImageValue, Redirect } from '../shared/config.ts'
 
 type CollectionsOf<C extends AtrilConfig, T extends 'single' | 'list'> = {
   [K in keyof C['collections']]: C['collections'][K]['type'] extends T ? K : never
