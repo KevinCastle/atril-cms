@@ -113,20 +113,28 @@ async function mustLoad(db: D1Database, entryId: string) {
   return loaded
 }
 
+/** El borrador de una entrada recién creada con "Nuevo", tal como queda en la base. */
+const emptyDraft = (collection: Collection) => JSON.stringify(emptyData(collection.fields, locales))
+
 /**
  * Borra de verdad lo que ya no sirve:
- * - Entradas creadas con "Nuevo" que nunca se guardaron ni publicaron. El panel las borra al salir;
+ * - Entradas creadas con "Nuevo" que nunca se guardaron ni publicaron y siguen vacías (las que crea
+ *   un asistente también están en la versión 1, pero traen contenido). El panel las borra al salir;
  *   esto recoge las que quedaron si se cerró la pestaña. Un día de margen por si alguien sigue escribiendo.
  * - Lo que lleva más de TRASH_DAYS en la papelera.
  */
 export async function cleanup(db: D1Database) {
   await db.batch([
-    db
-      .prepare(
-        `DELETE FROM entries WHERE version = 1 AND published IS NULL AND first_published_at IS NULL
-         AND slug <> ? AND created_at < ?`,
-      )
-      .bind(SINGLE_SLUG, new Date(Date.now() - 864e5).toISOString()),
+    ...Object.entries(collections)
+      .filter(([, collection]) => collection.type === 'list')
+      .map(([name, collection]) =>
+        db
+          .prepare(
+            `DELETE FROM entries WHERE version = 1 AND published IS NULL AND first_published_at IS NULL
+             AND collection = ? AND draft = ? AND created_at < ?`,
+          )
+          .bind(name, emptyDraft(collection), new Date(Date.now() - 864e5).toISOString()),
+      ),
     db
       .prepare('DELETE FROM entries WHERE deleted_at < ?')
       .bind(new Date(Date.now() - TRASH_DAYS * 864e5).toISOString()),
@@ -319,6 +327,23 @@ export async function restoreRevision(ctx: Ctx, actor: Actor, entryId: string, r
   if (!res.meta.changes) throw conflict()
   await addRevision(ctx.env, row.id, 'restore', draft, actor)
   return toAdminEntry((await loadEntry(db, row.id))!.row, collection)
+}
+
+/** Elimina una entrada: pasa a la papelera, salvo que nunca haya tenido nada. */
+export async function deleteEntry(ctx: Ctx, entryId: string) {
+  const db = ctx.env.DB
+  const loaded = await loadEntry(db, entryId)
+  if (!loaded) return
+  const { row, collection } = loaded
+  if (collection.type === 'single') throw new ContentError('Esta página no se puede eliminar.', 400)
+  if (row.version === 1 && row.first_published_at === null && row.draft === emptyDraft(collection)) {
+    // Creada con "Nuevo" y nunca guardada: no hay nada que recuperar.
+    await db.prepare('DELETE FROM entries WHERE id = ?').bind(row.id).run()
+    return
+  }
+  // A la papelera; se borra de verdad a los TRASH_DAYS días (ver cleanup).
+  await db.prepare('UPDATE entries SET deleted_at = ? WHERE id = ?').bind(now(), row.id).run()
+  if (row.published !== null) notifySite(ctx)
 }
 
 /** Imágenes subidas, de la más nueva a la más vieja (sin los PDF de los campos de archivo). */

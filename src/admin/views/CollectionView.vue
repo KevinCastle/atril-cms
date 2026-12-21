@@ -6,6 +6,7 @@ import { api, ApiError, type AdminEntry, type ListItem, type TrashItem } from '.
 import EntryEditor from '../components/EntryEditor.vue'
 import StatusBadge from '../components/StatusBadge.vue'
 import { session, timeAgo, toast } from '../store.ts'
+import { markCreated } from '../untouched.ts'
 
 const route = useRoute()
 const router = useRouter()
@@ -46,6 +47,7 @@ async function create() {
   creating.value = true
   try {
     const { entry } = await api.post<{ entry: AdminEntry }>(`/collections/${name.value}/entries`)
+    markCreated(entry.id)
     router.push(`/c/${name.value}/${entry.id}`)
   } catch (e) {
     toast(e instanceof ApiError ? e.message : 'No se pudo crear.', 'error')
