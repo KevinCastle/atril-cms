@@ -115,7 +115,8 @@ function prepare() {
   )
 
   const out = join(ATRIL, 'migrations')
-  const sources = [join(PKG, 'migrations'), join(CWD, 'migrations')].filter((d) => existsSync(d))
+  // En el propio repositorio de Atril las dos carpetas son la misma: el Set evita leerla dos veces.
+  const sources = [...new Set([join(PKG, 'migrations'), join(CWD, 'migrations')])].filter((d) => existsSync(d))
   const files = new Map()
   for (const dir of sources)
     for (const name of readdirSync(dir).filter((n) => n.endsWith('.sql'))) {
