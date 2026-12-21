@@ -208,7 +208,9 @@ async function dev(args) {
   // Con páginas propias en el panel, se recompila al editarlas.
   await buildPanel({ watch: existsSync(join(CWD, 'extensions')) })
   ensureMigrated(false)
-  const child = spawn(process.execPath, [WRANGLER, 'dev', ...args], { cwd: CWD, stdio: 'inherit' })
+  // Con un dominio propio en wrangler.jsonc, wrangler le muestra al Worker ese dominio por http en vez
+  // de localhost, y ni el origen de los formularios ni el de OAuth coinciden con la página abierta.
+  const child = spawn(process.execPath, [WRANGLER, 'dev', '--infer-origin-from-routes=false', ...args], { cwd: CWD, stdio: 'inherit' })
   child.on('exit', (code) => process.exit(code ?? 0))
 }
 

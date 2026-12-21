@@ -40,6 +40,7 @@ import {
   type Actor,
   type Ctx,
 } from './content.ts'
+import { httpsRedirect } from './https.ts'
 import { mcpHandler } from './mcp.ts'
 import { checkUpload } from './media.ts'
 import { authorize, oauthProvider } from './oauth.ts'
@@ -461,6 +462,8 @@ app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw))
  */
 export default {
   fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    const secure = httpsRedirect(request.url)
+    if (secure) return Response.redirect(secure, 308)
     return oauthProvider(new URL(request.url).origin, app, mcpHandler).fetch(request, env, ctx)
   },
 } satisfies ExportedHandler<Env>
