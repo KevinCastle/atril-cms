@@ -48,6 +48,8 @@ function page(title: string, body: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${esc(title)} · ${esc(config.site.name)}</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   /* Los mismos colores del panel (src/admin/styles.css). */
   :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; }
