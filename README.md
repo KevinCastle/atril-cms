@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/admin/public/favicon.svg" width="96" alt="Atilio, the Atril mascot: a smiling yellow lectern">
+<img src="docs/atilio.svg" width="200" alt="Atilio, the Atril mascot: a smiling yellow lectern with a lamp, waving hello">
 
 # Atril
 
@@ -32,8 +32,6 @@ calls to you for every typo.
 - **Made for non-technical people.** Plain-language errors, clear *Draft / Published / Unpublished
   changes* states, version history with one-click restore, trash with 30-day recovery, and
   autosave that survives a closed tab.
-- **Meet Atilio.** The panel's mascot is a lectern whose lamp is on when what you're editing is
-  live on the site, and off while it's a draft.
 - **Photos just work.** Images are resized in the browser before upload (a 10 MB phone photo
   becomes ~300 KB), with a reusable gallery and required alt text.
 - **Edit with AI.** A built-in [MCP](https://modelcontextprotocol.io) server lets the owner
@@ -46,6 +44,15 @@ calls to you for every typo.
 - **Extensible.** Add custom API routes, panel pages and tables per site without forking.
 - **Cheap to run.** One Cloudflare Worker with D1 (SQLite), R2 (images and PDFs) and KV. A small site fits
   comfortably in the free plan.
+
+### Meet Atilio
+
+The panel's mascot is a lectern (*atril* in Spanish). His lamp is on when what you're editing is
+live on the site.
+
+| <img src="docs/atilio-draft.svg" width="200" alt="Atilio with his lamp off, writing on a sheet"> | <img src="docs/atilio-changes.svg" width="200" alt="Atilio with his lamp on, looking at a highlighted line"> | <img src="docs/atilio-published.svg" width="200" alt="Atilio smiling with his lamp on"> |
+| :---: | :---: | :---: |
+| **Draft**<br>Not on the site yet | **Unpublished changes**<br>The site shows the previous version | **Published**<br>The site is up to date |
 
 ## Quick start
 

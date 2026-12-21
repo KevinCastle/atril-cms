@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 216"><style>.atilio { display: block; overflow: visible; }
+.line { fill: none; stroke: var(--atilio-line, #14261f); stroke-linecap: round; stroke-linejoin: round; }
+.desk { fill: #ffc83d; }
+.ledge { fill: #d99a12; }
+.beam { fill: #fff3c4; opacity: 0; transition: opacity 0.35s; }
+.shade { fill: #2a8262; }
+.bulb { fill: #a9b8b0; transition: fill 0.25s; }
+.lit .bulb { fill: #fff; stroke: #ffb300; stroke-width: 3; }
+.lit .beam { opacity: 0.6; }
+.cheek { fill: #f2845c; opacity: 0.65; }
+.eyes { fill: #14261f; transform-box: fill-box; transform-origin: center; animation: blink 6s infinite; }
+.glint { fill: #fff; }
+.mouth, .brow { fill: none; stroke: #14261f; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.mouth.open { fill: #14261f; }
+.paper { fill: #fff; stroke: #14261f; stroke-width: 3; }
+.text { fill: none; stroke: #7d9187; stroke-width: 3; stroke-linecap: round; }
+.text.faint { stroke-dasharray: 1 7; }
+.text.wrong { stroke: #b3261e; }
+.mark { fill: none; stroke: #ffc83d; stroke-width: 9; }
+.pencil { fill: none; stroke: #f2845c; stroke-width: 6; stroke-linecap: round; }
+.pencil .tip { stroke: #14261f; stroke-width: 4; }
+
+.sheet { transform-box: fill-box; transform-origin: center; transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.es-tapado .sheet { transform: translateY(-74px) scale(1.55, 1.1); }
+.wave { transform-origin: 120px 124px; }
+.es-saluda .wave { animation: wave 0.5s 0.5s 4 alternate ease-in-out; }
+.es-celebra .body { animation: hop 0.5s 2 cubic-bezier(0.3, 0, 0.4, 1); }
+
+@keyframes blink { 0%, 96%, 100% { transform: none; } 98% { transform: scaleY(0.1); } }
+@keyframes wave { to { transform: rotate(16deg); } }
+@keyframes hop { 40% { transform: translateY(-14px); } }
+@media (prefers-reduced-motion: reduce) {
+  .eyes, .es-saluda .wave, .es-celebra .body { animation: none; }
+  .sheet { transition: none; }
+}</style><rect width="240" height="216" rx="16" fill="#0f3b2e"/><g class="atilio es-cambios lit" style="--atilio-line:#dcebe3" transform="translate(40 8)"><g class="line" stroke-width="7"><path d="M80 126V160M80 158L50 193M80 158L110 193M80 158V195"></path></g><g class="body"><path class="line" stroke-width="5" d="M118 48C124 26 110 10 90 15"></path><circle class="bulb" cx="84" cy="25" r="6"></circle><path class="shade" d="M64 25a20 16 0 0 1 40 0z"></path><path class="desk" d="M28 53q-1-9 8-9h88q9 0 8 9l-6 61q-1 8-9 8H43q-8 0-9-8z"></path><path class="beam" d="M68 44h32l18 78H50z"></path><rect class="ledge" x="26" y="117" width="108" height="12" rx="6"></rect><ellipse class="cheek" cx="48" cy="87" rx="7" ry="4.500"></ellipse><ellipse class="cheek" cx="112" cy="87" rx="7" ry="4.500"></ellipse><g class="eyes"><g transform="translate(0 3)"><ellipse cx="62" cy="74" rx="5.500" ry="7.500"></ellipse><ellipse cx="98" cy="74" rx="5.500" ry="7.500"></ellipse><circle class="glint" cx="64" cy="74" r="2"></circle><circle class="glint" cx="100" cy="74" r="2"></circle></g></g><path class="mouth" d="M71 90q9 6 18 0"></path><g><path class="line" stroke-width="6" d="M42 126C28 138 36 152 56 150"></path><path class="line" stroke-width="6" d="M118 126C132 138 124 152 104 150"></path><g class="sheet"><rect class="paper" x="56" y="129" width="48" height="40" rx="3"></rect><path class="mark" d="M62 148h30"></path><path class="text" d="M63 139h34M63 148h28M63 157h20"></path></g></g></g></g></svg>
