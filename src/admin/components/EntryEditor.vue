@@ -7,6 +7,7 @@ import { changes } from '../diff.ts'
 import { api, ApiError, type AdminEntry, type Revision } from '../api.ts'
 import { session, siteLocales, timeAgo, toast } from '../store.ts'
 import { isUntouched } from '../untouched.ts'
+import Atilio, { type Mood } from './Atilio.vue'
 import FieldInput from './FieldInput.vue'
 import StatusBadge from './StatusBadge.vue'
 
@@ -30,6 +31,28 @@ const errors = computed(() =>
   showErrors.value ? Object.fromEntries(problems.value.map((p) => [p.path, p.message])) : {},
 )
 const status = computed(() => (dirty.value && entry.value.status === 'published' ? 'changed' : entry.value.status))
+
+const visible = computed(() => !!entry.value.publishedAt)
+const celebrating = ref(false)
+let celebrateTimer: ReturnType<typeof setTimeout> | undefined
+function celebrate() {
+  clearTimeout(celebrateTimer)
+  celebrating.value = true
+  celebrateTimer = setTimeout(() => (celebrating.value = false), 1800)
+}
+const mood = computed<Mood>(() => {
+  if (celebrating.value) return 'celebra'
+  if (showErrors.value && problems.value.length) return 'alerta'
+  return ({ draft: 'borrador', changed: 'cambios', published: 'publicado' } as const)[status.value]
+})
+const statusHint = computed(
+  () =>
+    ({
+      draft: 'Todavía no se ve en el sitio.',
+      changed: 'En el sitio se sigue viendo la versión anterior.',
+      published: 'Esto es lo que se ve en el sitio.',
+    })[status.value],
+)
 
 function accept(next: AdminEntry) {
   entry.value = next
@@ -80,6 +103,7 @@ async function publish() {
     })
     accept(res.entry)
     showErrors.value = false
+    celebrate()
     toast('¡Publicado! Los cambios ya están en camino al sitio.')
   } catch (e) {
     fail(e, 'No se pudo publicar.')
@@ -226,6 +250,7 @@ onMounted(() => {
   window.addEventListener('keydown', shortcut)
 })
 onBeforeUnmount(() => {
+  clearTimeout(celebrateTimer)
   window.removeEventListener('beforeunload', beforeUnload)
   window.removeEventListener('keydown', shortcut)
 })
@@ -276,18 +301,19 @@ onBeforeUnmount(() => {
 
       <aside class="side">
         <div class="card side-card">
+          <div class="podium" :class="{ lit: visible }"><Atilio :mood="mood" :lamp="visible" /></div>
           <div class="side-status">
             <StatusBadge :status="status" />
             <span v-if="dirty" class="dot-unsaved">Sin guardar</span>
           </div>
+          <p class="small">{{ statusHint }}</p>
           <p class="muted small">
             <template v-if="entry.publishedAt">Publicado {{ timeAgo(entry.publishedAt) }}.</template>
-            <template v-else>Todavía no se publica.</template>
             Editado {{ timeAgo(entry.updatedAt) }}.
           </p>
 
           <div class="actions">
-            <button class="btn primary block" :disabled="!!busy || (status === 'published' && !dirty)" @click="publish">
+            <button class="btn publish block" :class="{ done: status === 'published' && !dirty }" :disabled="!!busy || (status === 'published' && !dirty)" @click="publish">
               {{ busy === 'publish' ? 'Publicando…' : status === 'published' && !dirty ? 'Todo publicado ✓' : 'Publicar' }}
             </button>
             <button class="btn block" :disabled="!!busy || !dirty" @click="save()">
@@ -316,7 +342,7 @@ onBeforeUnmount(() => {
     <!-- Barra fija en móvil -->
     <div class="mobile-bar">
       <button class="btn" :disabled="!!busy || !dirty" @click="save()">Guardar</button>
-      <button class="btn primary" :disabled="!!busy || (status === 'published' && !dirty)" @click="publish">
+      <button class="btn publish" :class="{ done: status === 'published' && !dirty }" :disabled="!!busy || (status === 'published' && !dirty)" @click="publish">
         {{ status === 'published' && !dirty ? 'Publicado ✓' : 'Publicar' }}
       </button>
     </div>

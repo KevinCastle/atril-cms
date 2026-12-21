@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="src/admin/public/favicon.svg" width="96" alt="Atilio, the Atril mascot: a smiling yellow lectern">
+
 # Atril
 
 **A tiny headless CMS that lets your clients edit their own website.**
@@ -30,6 +32,8 @@ calls to you for every typo.
 - **Made for non-technical people.** Plain-language errors, clear *Draft / Published / Unpublished
   changes* states, version history with one-click restore, trash with 30-day recovery, and
   autosave that survives a closed tab.
+- **Meet Atilio.** The panel's mascot is a lectern whose lamp is on when what you're editing is
+  live on the site, and off while it's a draft.
 - **Photos just work.** Images are resized in the browser before upload (a 10 MB phone photo
   becomes ~300 KB), with a reusable gallery and required alt text.
 - **Edit with AI.** A built-in [MCP](https://modelcontextprotocol.io) server lets the owner

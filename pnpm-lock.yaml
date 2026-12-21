@@ -14,6 +14,12 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261207.1
         version: 5.20261207.1
+      '@fontsource-variable/asap':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/sansita':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@modelcontextprotocol/server':
         specifier: ^2.4.0
         version: 2.4.0
@@ -325,6 +331,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/asap@5.3.1':
+    resolution: {integrity: sha512-1KTJua3BJz8zZJMq7bGqiezttlVMSkBe6ACDG9sQEvQJB+ZTpPkXL6w9fj6ZOcjbug3ZSyFFwJnS8jrmFZ8c9A==}
+
+  '@fontsource/sansita@5.3.1':
+    resolution: {integrity: sha512-ZyMvrUWn5OemQbICpSSjueYdLpFnFcGrgdGxlEDsZs9O8LKFyFPrxR/ap6pERHHtxLUS5O5gILFvfQ+giKHuvw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1779,6 +1791,10 @@ snapshots:
       '@floating-ui/utils': 0.2.12
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/asap@5.3.1': {}
+
+  '@fontsource/sansita@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

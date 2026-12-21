@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api, ApiError } from '../api.ts'
+import Atilio from '../components/Atilio.vue'
 import { loadSession } from '../store.ts'
 
 const route = useRoute()
@@ -10,6 +11,8 @@ const email = ref('')
 const password = ref('')
 const error = ref('')
 const busy = ref(false)
+/** Atilio se tapa los ojos con la hoja mientras se escribe la contraseña. */
+const hiding = ref(false)
 
 async function submit() {
   error.value = ''
@@ -28,21 +31,23 @@ async function submit() {
 </script>
 
 <template>
-  <form class="login card" @submit.prevent="submit">
-    <span class="brand-mark big" aria-hidden="true">A</span>
-    <h1>Entrar al panel</h1>
-    <p class="muted">Aquí editas el contenido de tu sitio.</p>
+  <div class="login-stage">
+    <Atilio class="login-atilio" :mood="hiding ? 'tapado' : error ? 'alerta' : 'saluda'" lamp />
+    <form class="login card" @submit.prevent="submit">
+      <h1>Entrar al panel</h1>
+      <p class="muted">Aquí editas el contenido de tu sitio.</p>
 
-    <label class="field">
-      <span class="label">Correo</span>
-      <input v-model="email" type="email" autocomplete="username" required autofocus />
-    </label>
-    <label class="field">
-      <span class="label">Contraseña</span>
-      <input v-model="password" type="password" autocomplete="current-password" required />
-    </label>
+      <label class="field">
+        <span class="label">Correo</span>
+        <input v-model="email" type="email" autocomplete="username" required autofocus />
+      </label>
+      <label class="field">
+        <span class="label">Contraseña</span>
+        <input v-model="password" type="password" autocomplete="current-password" required @focus="hiding = true" @blur="hiding = false" />
+      </label>
 
-    <p v-if="error" class="error-box">{{ error }}</p>
-    <button class="btn primary block" :disabled="busy">{{ busy ? 'Entrando…' : 'Entrar' }}</button>
-  </form>
+      <p v-if="error" class="error-box">{{ error }}</p>
+      <button class="btn primary block" :disabled="busy">{{ busy ? 'Entrando…' : 'Entrar' }}</button>
+    </form>
+  </div>
 </template>

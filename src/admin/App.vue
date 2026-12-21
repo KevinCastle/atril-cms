@@ -1,22 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import extensions from 'atril-site-panel'
 import { api } from './api.ts'
-import { clearSession, session, toasts } from './store.ts'
+import Atilio from './components/Atilio.vue'
+import { clearSession, contentGroups, session, toasts } from './store.ts'
 
 const route = useRoute()
 const router = useRouter()
 const menuOpen = ref(false)
 watch(() => route.fullPath, () => (menuOpen.value = false))
-
-const groups = computed(() => {
-  const entries = Object.entries(session.collections)
-  return [
-    { title: 'Páginas', items: entries.filter(([, c]) => c.type === 'single') },
-    { title: 'Secciones', items: entries.filter(([, c]) => c.type === 'list') },
-  ].filter((g) => g.items.length)
-})
 
 async function logout() {
   await api.post('/logout').catch(() => {})
@@ -32,19 +25,19 @@ async function logout() {
 
   <div v-else-if="session.user" class="shell" :class="{ 'menu-open': menuOpen }">
     <header class="topbar">
-      <button class="icon-btn menu-toggle" aria-label="Menú" @click="menuOpen = !menuOpen">
+      <button class="icon-btn menu-toggle" aria-label="Menú" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
         <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
       </button>
-      <RouterLink to="/" class="brand">{{ session.site?.name }}</RouterLink>
+      <RouterLink to="/" class="brand"><Atilio head class="brand-mark" />{{ session.site?.name }}</RouterLink>
     </header>
 
     <nav class="sidebar" aria-label="Contenido">
       <RouterLink to="/" class="brand brand-side">
-        <span class="brand-mark" aria-hidden="true">A</span>
+        <Atilio head class="brand-mark" />
         <span>{{ session.site?.name }}</span>
       </RouterLink>
 
-      <div v-for="g in groups" :key="g.title" class="nav-group">
+      <div v-for="g in contentGroups" :key="g.title" class="nav-group">
         <p class="nav-title">{{ g.title }}</p>
         <RouterLink
           v-for="[name, c] in g.items"
@@ -74,7 +67,7 @@ async function logout() {
         <a v-if="session.site?.url" :href="session.site.url" target="_blank" rel="noopener" class="nav-link">
           Ver el sitio ↗
         </a>
-        <RouterLink to="/cuenta" class="nav-link">Mi cuenta</RouterLink>
+        <RouterLink to="/cuenta" class="nav-link" active-class="active">Mi cuenta</RouterLink>
         <button class="nav-link as-link" @click="logout">Salir</button>
       </div>
     </nav>
@@ -85,6 +78,9 @@ async function logout() {
   </div>
 
   <div class="toasts" role="status" aria-live="polite">
-    <div v-for="t in toasts" :key="t.id" class="toast" :class="t.kind">{{ t.text }}</div>
+    <div v-for="t in toasts" :key="t.id" class="toast" :class="t.kind">
+      <Atilio head :mood="t.kind === 'error' ? 'alerta' : 'publicado'" />
+      <span>{{ t.text }}</span>
+    </div>
   </div>
 </template>

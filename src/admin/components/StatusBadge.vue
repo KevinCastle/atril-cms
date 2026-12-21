@@ -3,7 +3,7 @@ import type { Status } from '../api.ts'
 
 defineProps<{ status: Status }>()
 const labels: Record<Status, string> = {
-  draft: 'Borrador · no visible',
+  draft: 'Borrador',
   published: 'Publicado',
   changed: 'Cambios sin publicar',
 }

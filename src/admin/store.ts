@@ -29,6 +29,15 @@ watch(() => session.editLocale, (l) => localStorage.setItem(LOCALE_KEY, l))
 /** Los idiomas del sitio con su principal, o null si es uno solo. */
 export const siteLocales = computed(() => localesOf({ locales: session.locales }))
 
+/** El contenido editable, agrupado como se muestra en el menú y en el inicio. */
+export const contentGroups = computed(() => {
+  const entries = Object.entries(session.collections)
+  return [
+    { title: 'Páginas', items: entries.filter(([, c]) => c.type === 'single') },
+    { title: 'Secciones', items: entries.filter(([, c]) => c.type === 'list') },
+  ].filter((g) => g.items.length)
+})
+
 export async function loadSession(): Promise<boolean> {
   try {
     const me = await api.get<{

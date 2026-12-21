@@ -22,6 +22,7 @@ import {
   collectionOf,
   createEntry,
   deleteEntry,
+  emptyDraft,
   id,
   listEntries,
   listMedia,
@@ -297,13 +298,17 @@ admin.get('/overview', async (c) => {
   const { results } = await c.env.DB.prepare(
     'SELECT collection, draft, published, updated_at FROM entries WHERE deleted_at IS NULL',
   ).all<Pick<EntryRow, 'collection' | 'draft' | 'published' | 'updated_at'>>()
-  const summary: Record<string, { total: number; pending: number; updatedAt: string | null }> = {}
+  const summary: Record<string, { total: number; pending: number; live: number; updatedAt: string | null }> = {}
   for (const name of Object.keys(config.collections))
-    summary[name] = { total: 0, pending: 0, updatedAt: null }
+    summary[name] = { total: 0, pending: 0, live: 0, updatedAt: null }
   for (const r of results) {
     const s = summary[r.collection]
     if (!s) continue
+    // Una página única se crea vacía al abrirla: mientras siga así, no hay nada que publicar.
+    const collection = collectionOf(r.collection)!
+    if (collection.type === 'single' && !r.published && r.draft === emptyDraft(collection)) continue
     s.total++
+    if (r.published) s.live++
     if (statusOf(r) !== 'published') s.pending++
     if (!s.updatedAt || r.updated_at > s.updatedAt) s.updatedAt = r.updated_at
   }

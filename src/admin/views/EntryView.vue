@@ -4,6 +4,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { TRASH_DAYS } from '../../shared/config.ts'
 import { textOf } from '../../shared/i18n.ts'
 import { api, ApiError, type AdminEntry } from '../api.ts'
+import Atilio from '../components/Atilio.vue'
 import EntryEditor from '../components/EntryEditor.vue'
 import { session, siteLocales, toast } from '../store.ts'
 
@@ -51,7 +52,8 @@ async function remove() {
   <div v-if="collection" class="page">
     <RouterLink :to="`/c/${name}`" class="back">← {{ collection.label }}</RouterLink>
     <div v-if="missing" class="empty card">
-      <p>Esta entrada ya no existe.</p>
+      <Atilio mood="alerta" />
+      <p>Esta entrada ya no existe. Si la eliminaste hace poco, búscala en la papelera de {{ collection.label }}.</p>
     </div>
     <EntryEditor
       v-else-if="entry"
