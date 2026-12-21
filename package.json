@@ -1,6 +1,6 @@
 {
   "name": "atril-cms",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite build && concurrently -k \"vite build --watch\" \"wrangler dev\"",
