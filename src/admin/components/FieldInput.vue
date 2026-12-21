@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Field, ImageValue } from '../../shared/config.ts'
+import type { Field, FileValue, ImageValue } from '../../shared/config.ts'
 import { isLocalized } from '../../shared/i18n.ts'
 import { session, siteLocales } from '../store.ts'
+import FileInput from './FileInput.vue'
 import ImageInput from './ImageInput.vue'
 import ListInput from './ListInput.vue'
 import RichText from './RichText.vue'
@@ -126,6 +127,7 @@ const counter = computed(() => {
     <!-- :key: el editor enriquecido se vuelve a crear al cambiar de idioma -->
     <RichText v-else-if="field.type === 'richtext'" :id="inputId" :key="lang" v-model="text" />
     <ImageInput v-else-if="field.type === 'image'" v-model="(value as ImageValue | null)" />
+    <FileInput v-else-if="field.type === 'file'" v-model="(value as FileValue | null)" />
 
     <span v-if="untranslated" class="help untranslated">
       Sin traducir: el sitio mostrará el texto en {{ locales!.default.toUpperCase() }}.

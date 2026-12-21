@@ -1,4 +1,4 @@
-import type { Field, Fields, ImageValue } from '../shared/config.ts'
+import type { Field, Fields, FileValue, ImageValue } from '../shared/config.ts'
 import { isLocalized, type Locales } from '../shared/i18n.ts'
 
 export interface Change {
@@ -75,6 +75,11 @@ export function changes(
       const ib = b as ImageValue | null
       if (ia && ib && ia.url === ib.url) out.push({ label: `${label} (descripción)`, before: cut(ia.alt), after: cut(ib.alt) })
       else out.push({ label, before: ia ? 'una imagen' : EMPTY, after: ib ? (ia ? 'otra imagen' : 'una imagen') : EMPTY })
+    } else if (field.type === 'file') {
+      const fa = a as FileValue | null
+      const fb = b as FileValue | null
+      const after = cut(fb?.name ?? '')
+      out.push({ label, before: cut(fa?.name ?? ''), after: fa && fb && fa.name === fb.name ? `${after} (otra versión)` : after })
     } else if (field.type === 'list') {
       const la = Array.isArray(a) ? a.length : 0
       const lb = Array.isArray(b) ? b.length : 0

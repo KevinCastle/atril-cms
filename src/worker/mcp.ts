@@ -70,6 +70,9 @@ function describeField(field: Field): Record<string, unknown> {
     case 'image':
       out.format = 'Un objeto de list_images, tal cual ({ key, url, width, height }), más "alt": descripción breve de la foto. null si no hay foto.'
       break
+    case 'file':
+      out.format = 'Un PDF que la persona sube desde el panel ({ key, url, name, size }). No puedes subir ni cambiar el archivo: conserva el objeto tal cual, o null para quitarlo.'
+      break
     case 'list':
       out.items = describeFields(field.fields)
       if (field.min !== undefined) out.minItems = field.min

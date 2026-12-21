@@ -40,7 +40,7 @@ calls to you for every typo.
 - **Typed client.** `atril-cms/client` infers your content types from the schema.
 - **Static-site friendly.** Triggers a deploy hook on publish, and keeps 301s when a slug changes.
 - **Extensible.** Add custom API routes, panel pages and tables per site without forking.
-- **Cheap to run.** One Cloudflare Worker with D1 (SQLite), R2 (images) and KV. A small site fits
+- **Cheap to run.** One Cloudflare Worker with D1 (SQLite), R2 (images and PDFs) and KV. A small site fits
   comfortably in the free plan.
 
 ## Quick start
@@ -114,6 +114,7 @@ Labels and help texts are what the editor sees in the panel, so write them in th
 | `f.url` | Links | `string` |
 | `f.select` | One option from a list | the chosen option `\| null` |
 | `f.image` | Photos, with required alt text | `{ url, alt, width, height } \| null` |
+| `f.file` | A PDF to download (a résumé, a menu), up to 15 MB | `{ url, name, size } \| null` |
 | `f.list` | Repeating groups (steps, FAQs) | array of objects |
 
 Every field accepts `required` (needed to publish) and `help` (a hint below the field).
@@ -135,8 +136,8 @@ export default defineConfig({
 ```
 
 - `text`, `textarea` and `richtext` fields get one version per language. Everything else (numbers,
-  links, images…) is shared. Override it per field with `localized: false` (a name that never
-  changes) or `localized: true` (a different link per language).
+  links, images, files…) is shared. Override it per field with `localized: false` (a name that never
+  changes) or `localized: true` (a different link or PDF per language).
 - Only the main language is required to publish. A missing translation falls back to the main
   language, and the panel flags it as untranslated.
 - The panel shows an **EN / ES** switcher on every entry; AI assistants are told to keep
@@ -237,7 +238,7 @@ service with this text"*, and the change shows up in the panel.
 3. Atril opens: sign in and grant access. Publishing is a separate permission, off by default.
 
 Assistants go through the same validation and version checks as the panel, and the history shows
-who did what ("Ana via Claude"). They cannot delete content, upload photos or manage accounts.
+who did what ("Ana via Claude"). They cannot delete content, upload photos or files, or manage accounts.
 
 ## CLI
 
@@ -291,7 +292,7 @@ export default definePanel({
 
 - `atril-cms/worker` exports `Hono`, `HTTPException`, `z` (Zod), `id()`, `now()` and the
   `AppEnv`, `Env` and `User` types. Inside a route, `c.get('user')` is the signed-in user.
-- `atril-cms/admin` exports `api`, `toast`, `session`, `timeAgo` and `uploadImage`. Pages can use
+- `atril-cms/admin` exports `api`, `toast`, `session`, `timeAgo`, `uploadImage` and `uploadFile`. Pages can use
   the panel's CSS classes (`.page`, `.card`, `.btn`, `.field`).
 - Install `vue` and `vue-router` as dev dependencies so your editor understands `.vue` files.
 - Custom routes are only available to the panel, not to AI assistants.
@@ -305,6 +306,7 @@ built as an extension.
   only token hashes stored.
 - Login throttling after repeated failures, and CSRF protection on the panel API.
 - Rich text sanitized server-side with an allowlist; SVG uploads rejected.
+- PDFs are accepted only by `f.file` fields, checked by content and served with `nosniff`.
 - AI assistants connect through OAuth 2.1 with PKCE. Each one can be disconnected from the panel,
   and idle ones are disconnected after 60 days.
 
@@ -358,6 +360,8 @@ cp .dev.vars.example .dev.vars
 pnpm user:create --email you@example.com --name "Your Name"
 pnpm dev
 ```
+
+Before committing, run `pnpm typecheck` and `pnpm test`.
 
 To try a change in a real site, run `pnpm pack` here and `pnpm add /path/to/atril-cms-x.y.z.tgz`
 in the site's `cms/` folder.

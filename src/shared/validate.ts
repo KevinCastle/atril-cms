@@ -1,4 +1,4 @@
-import type { Field, Fields, ImageValue } from './config.ts'
+import type { Field, Fields, FileValue, ImageValue } from './config.ts'
 import { isLocaleMap, isLocalized, type Locales } from './i18n.ts'
 
 export interface Problem {
@@ -105,6 +105,18 @@ function normalizeValue(field: Field, v: unknown, sanitizeHtml: (h: string) => s
         height: typeof v.height === 'number' ? v.height : null,
       }
       return img
+    }
+    case 'file': {
+      if (!isObj(v) || typeof v.key !== 'string' || typeof v.url !== 'string') return null
+      // El sitio lo usa como enlace: solo rutas propias o direcciones web, nunca "javascript:".
+      if (!/^(https?:\/\/|\/(?![\/\\]))/i.test(v.url)) return null
+      const file: FileValue = {
+        key: v.key,
+        url: v.url,
+        name: (typeof v.name === 'string' && v.name.trim()) || v.key.split('/').pop() || 'archivo.pdf',
+        size: typeof v.size === 'number' ? v.size : null,
+      }
+      return file
     }
     case 'list':
       return Array.isArray(v) ? v.map((item) => normalize(field.fields, item, sanitizeHtml, locales)) : []
