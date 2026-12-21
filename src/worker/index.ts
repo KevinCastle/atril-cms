@@ -21,6 +21,7 @@ import {
   cleanup,
   collectionOf,
   createEntry,
+  deleteEntry,
   id,
   listEntries,
   listMedia,
@@ -346,19 +347,7 @@ admin.post('/entries/:id/unpublish', async (c) =>
 )
 
 admin.delete('/entries/:id', async (c) => {
-  const loaded = await loadEntry(c.env.DB, c.req.param('id'))
-  if (!loaded) return c.json({ ok: true })
-  if (loaded.collection.type === 'single')
-    return c.json({ error: 'Esta página no se puede eliminar.' }, 400)
-  const { row } = loaded
-  if (row.version === 1 && row.first_published_at === null) {
-    // Creada con "Nuevo" y nunca guardada: no hay nada que recuperar.
-    await c.env.DB.prepare('DELETE FROM entries WHERE id = ?').bind(row.id).run()
-    return c.json({ ok: true })
-  }
-  // A la papelera; se borra de verdad a los TRASH_DAYS días (ver cleanup).
-  await c.env.DB.prepare('UPDATE entries SET deleted_at = ? WHERE id = ?').bind(now(), row.id).run()
-  if (row.published !== null) notifySite(ctxOf(c))
+  await deleteEntry(ctxOf(c), c.req.param('id'))
   return c.json({ ok: true })
 })
 

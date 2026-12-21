@@ -6,6 +6,7 @@ import { emptyData, validate } from '../../shared/validate.ts'
 import { changes } from '../diff.ts'
 import { api, ApiError, type AdminEntry, type Revision } from '../api.ts'
 import { session, siteLocales, timeAgo, toast } from '../store.ts'
+import { isUntouched } from '../untouched.ts'
 import FieldInput from './FieldInput.vue'
 import StatusBadge from './StatusBadge.vue'
 
@@ -200,14 +201,12 @@ if (backup?.version === entry.value.version && JSON.stringify(backup.data) !== b
   localStorage.removeItem(backupKey)
 }
 
-// "Nuevo" crea la entrada al tiro; si se sale sin haberla guardado nunca, no debe quedar un "Sin título".
-const neverSaved = () => props.collection.type === 'list' && entry.value.version === 1 && !entry.value.publishedAt
-
 onBeforeRouteLeave(async () => {
   // Si la sesión venció, se sale sin preguntar: los cambios quedan en la copia del navegador.
   if (!session.user) return
   if (dirty.value && !confirm('Tienes cambios sin guardar. ¿Salir de todos modos?')) return false
-  if (neverSaved()) {
+  // "Nuevo" crea la entrada al tiro; si se sale sin haberla guardado nunca, no debe quedar un "Sin título".
+  if (isUntouched(props.collection, entry.value, siteLocales.value)) {
     clearTimeout(backupTimer)
     localStorage.removeItem(backupKey)
     await api.del(`/entries/${entry.value.id}`).catch(() => {})
