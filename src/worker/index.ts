@@ -41,6 +41,7 @@ import {
   type Ctx,
 } from './content.ts'
 import { httpsRedirect } from './https.ts'
+import { manifestOf } from './manifest.ts'
 import { mcpHandler } from './mcp.ts'
 import { checkUpload } from './media.ts'
 import { authorize, oauthProvider } from './oauth.ts'
@@ -172,6 +173,15 @@ pub.get('/content/:collection/:slug?', async (c) => {
 })
 
 app.route('/api', pub)
+
+// Para instalar el panel como app. Va bajo /api porque los sitios ya mandan esa ruta al Worker
+// (run_worker_first en su wrangler.jsonc): así funciona con solo actualizar Atril.
+app.get('/api/manifest.webmanifest', (c) =>
+  c.json(manifestOf(config.site), 200, {
+    'Content-Type': 'application/manifest+json',
+    'Cache-Control': 'public, max-age=0, must-revalidate',
+  }),
+)
 
 // Archivos subidos. Las claves nunca se reutilizan, así que se pueden cachear para siempre.
 app.get('/media/:key{.+}', async (c) => {

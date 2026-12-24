@@ -37,6 +37,8 @@ calls to you for every typo.
 - **Edit with AI.** A built-in [MCP](https://modelcontextprotocol.io) server lets the owner
   connect Claude or ChatGPT with OAuth. Assistants save drafts by default and can only publish
   with explicit permission.
+- **Installable.** Add the panel to a phone or computer as an app. Each site installs separately,
+  under its own name.
 - **Multilingual content.** Declare `locales: ['en', 'es']` and texts get one version per
   language, with a language switcher in the panel and fallback to the main language.
 - **Typed client.** `atril-cms/client` infers your content types from the schema.
@@ -237,6 +239,17 @@ pnpm atril wrangler secret put DEPLOY_HOOK_URL
 In `wrangler.jsonc`, the `ALLOWED_ORIGINS` variable limits which domains can read the API from a browser.
 
 </details>
+
+## Install the panel as an app
+
+Open the panel in the browser and install it. Each domain is its own app, named after `site.name`
+in `atril.config.ts`, so you can have several sites side by side.
+
+- **Chrome or Edge:** the install icon in the address bar, or *Install app* in the menu.
+- **Safari on Mac:** *File → Add to Dock*.
+- **iPhone or iPad:** *Share → Add to Home Screen*.
+
+The app needs a connection: it does not work offline.
 
 ## Edit with Claude or ChatGPT
 
